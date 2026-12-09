@@ -251,3 +251,24 @@ h2 {
     max-height: 90dvh;
   }
 }
+
+/* 条款登记：受限粘贴预览与协同撤销 */
+.paste-box { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin: 12px 0; background: #f7faf6; }
+.paste-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.paste-hint { color: var(--muted); font-size: 12px; margin: 6px 0; overflow-wrap: anywhere; }
+.paste-hint code { background: #e6ede7; border-radius: 4px; padding: 1px 5px; margin-right: 4px; }
+.preview-pane { border: 1px dashed #9eafa4; border-radius: 8px; padding: 12px; margin: 12px 0; background: #fff; }
+.preview-pane h4 { margin: 0 0 8px; }
+.preview-paragraph { margin: 6px 0; padding-left: 10px; border-left: 3px solid #708c70; }
+.paragraph-list { display: flex; flex-direction: column; gap: 10px; }
+.paragraph-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: #fff; }
+.paragraph-body { font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.paragraph-body strong { font-weight: 700; }
+.paragraph-body em { font-style: italic; }
+.edit-pane { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; }
+.edit-pane textarea { width: 100%; font: inherit; }
+.todo-list { margin: 0 0 12px; padding-left: 18px; font-size: 13px; color: #344e40; }
+.request-log { list-style: none; margin: 0 0 12px; padding: 8px 10px; background: #173c32; color: #d5e4db; border-radius: 8px; font: 12px/1.6 "IBM Plex Mono", monospace; overflow-wrap: anywhere; }
+.receipt-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; background: #fff; }
+.receipt-card[data-state="suspended"] { border-color: #ab6e29; background: #fdf7ee; }
+.export-pane { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: #fff; white-space: pre-wrap; }

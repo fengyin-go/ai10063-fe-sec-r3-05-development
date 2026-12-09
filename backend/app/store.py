@@ -38,9 +38,12 @@ class Store:
             token = self.active.set((db, module, records))
             try:
                 yield
+                # 用 upsert 而不是 UPDATE：新增模块（例如条款登记）在旧库中还没有行，
+                # 第一次写入也必须真正落盘，否则关闭再打开会读到空记录。
                 db.execute(
-                    "UPDATE modules SET records=? WHERE name=?",
-                    (json.dumps(records, ensure_ascii=False), module),
+                    "INSERT INTO modules(name, records) VALUES(?,?) "
+                    "ON CONFLICT(name) DO UPDATE SET records=excluded.records",
+                    (module, json.dumps(records, ensure_ascii=False)),
                 )
             finally:
                 self.active.reset(token)

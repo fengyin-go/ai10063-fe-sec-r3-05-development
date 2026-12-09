@@ -1,6 +1,8 @@
-"""业务路由汇总：所有模块共用一套资源路由，由领域服务完成分派。"""
+"""业务路由汇总：通用资源路由 + 条款登记专用路由。"""
 from __future__ import annotations
 
-from app.routers import resource
+from app.routers import clause_register, resource
 
-ROUTERS = [resource]
+# 具体路径的条款登记路由必须先于通用 /api/{module} 注册，
+# 否则 registers / 详情会被通用资源路由抢先匹配成未知模块。
+ROUTERS = [clause_register, resource]

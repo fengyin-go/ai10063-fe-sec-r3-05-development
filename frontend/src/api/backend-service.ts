@@ -156,3 +156,161 @@ export async function matchTemplate(clauseText: string): Promise<TemplateMatch> 
   if (!response.ok) throw new Error('模板匹配失败')
   return await response.json()
 }
+
+// ---------------------------------------------------------------------------
+// 条款登记：受限粘贴、段落原文与协同撤销
+// ---------------------------------------------------------------------------
+
+export type PreviewParagraph = { pid: string; html: string; text: string }
+
+export type PastePreview = {
+  paragraphs: PreviewParagraph[]
+  html: string
+  plain: string
+  source_plain: string
+  allowed_tags: string[]
+  dropped_elements: string[]
+  external_requests: string[]
+}
+
+export type RegisterParagraph = {
+  pid: string
+  html: string
+  text: string
+  source: string
+  last_editor: string
+  claim: { actor: string; version: number; standalone?: boolean } | null
+  origin: string
+}
+
+export type RegisterReceipt = {
+  id: string
+  actor: string
+  kind: string
+  state: string
+  state_label: string
+  policy: string
+  held_pids: string[]
+  modified_pids: string[]
+  migrated_pids: string[]
+  pending_pids: string[]
+  preserved_pids: string[]
+  source_plain: string
+  originals: Record<string, { text: string; html: string }>
+  dropped_elements: string[]
+  version: number
+  revision: number
+}
+
+export type ClauseRegister = {
+  id: number
+  title: string
+  owner: string
+  code: string
+  status: string
+  revision: number
+  version: number
+  source_note: string
+  paragraphs: RegisterParagraph[]
+  html: string
+  plain: string
+  receipts: RegisterReceipt[]
+  events: { action: string; actor: string; pids: string[]; revision: number; version: number }[]
+  allowed_tags: string[]
+  external_requests: string[]
+  source_plain: string
+  dropped_elements: string[]
+}
+
+export type ClauseRegisterSummary = {
+  id: number
+  '条款标题': string
+  '登记人': string
+  '登记编号': string
+  '条款状态': string
+  '生效版本': string
+  '来源说明': string
+  '段落数': number
+  version: number
+}
+
+async function clauseRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await request(`/api/clause-register${path}`, init)
+  const body = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    throw new Error(typeof body.detail === 'string' ? body.detail : `请求失败（${response.status}）`)
+  }
+  return body as T
+}
+
+export function previewClipboard(html: string | null, plain: string | null): Promise<PastePreview> {
+  return clauseRequest('/preview', {
+    method: 'POST', body: JSON.stringify({ html, plain }),
+  })
+}
+
+export function listClauseRegisters(): Promise<{ items: ClauseRegisterSummary[]; total: number }> {
+  return clauseRequest('/registers')
+}
+
+export function createClauseRegister(values: {
+  title: string; owner: string; html: string | null; plain: string | null
+}): Promise<ClauseRegister> {
+  return clauseRequest('/registers', { method: 'POST', body: JSON.stringify(values) })
+}
+
+export function getClauseRegister(id: number): Promise<ClauseRegister> {
+  return clauseRequest(`/${id}`)
+}
+
+export function editRegisterParagraph(
+  id: number, pid: string,
+  values: { actor: string; html: string | null; plain: string | null; base_version?: number },
+): Promise<ClauseRegister> {
+  return clauseRequest(`/${id}/paragraphs/${pid}`, {
+    method: 'PATCH', body: JSON.stringify(values),
+  })
+}
+
+export function undoClausePaste(
+  id: number, receiptId: string,
+  values: { actor: string; base_version?: number },
+): Promise<ClauseRegister & { undo?: { removed: string[]; preserved: string[] } }> {
+  return clauseRequest(`/${id}/receipts/${receiptId}/undo`, {
+    method: 'POST', body: JSON.stringify(values),
+  })
+}
+
+export function preserveRegisterParagraph(
+  id: number, pid: string, values: { actor: string; base_version?: number },
+): Promise<ClauseRegister> {
+  return clauseRequest(`/${id}/paragraphs/${pid}/preserve`, {
+    method: 'POST', body: JSON.stringify(values),
+  })
+}
+
+export function migrateRegisterParagraph(
+  id: number, pid: string, values: { actor: string; base_version?: number },
+): Promise<ClauseRegister & { migrated?: { from: string; to: string } }> {
+  return clauseRequest(`/${id}/paragraphs/${pid}/migrate`, {
+    method: 'POST', body: JSON.stringify(values),
+  })
+}
+
+export function releaseClauseUndo(
+  id: number, receiptId: string,
+  values: { actor: string; base_version?: number },
+): Promise<ClauseRegister & { undo?: { removed: string[]; preserved: string[] } }> {
+  return clauseRequest(`/${id}/receipts/${receiptId}/release-undo`, {
+    method: 'POST', body: JSON.stringify(values),
+  })
+}
+
+export function suspendClauseUndo(
+  id: number, receiptId: string,
+  values: { actor: string; base_version?: number },
+): Promise<ClauseRegister> {
+  return clauseRequest(`/${id}/receipts/${receiptId}/suspend`, {
+    method: 'POST', body: JSON.stringify(values),
+  })
+}

@@ -19,6 +19,8 @@ export type ModuleMeta = {
   actionTargets: Record<string, string>
   hold?: { action: string; source: string; match_field: string; source_status: string; message: string } | null
   metrics: string[]
+  /** 条款登记：正文保留段落和强调，需走受限粘贴与协同撤销流程。 */
+  paste?: boolean
 }
 
 export type PageResult = {

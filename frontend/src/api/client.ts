@@ -4,7 +4,9 @@ const API_BASE = import.meta.env.VITE_API_BASE ?? ''
 export function request(path: string, init?: RequestInit): Promise<Response> {
   const url = path.startsWith('http') ? path : `${API_BASE}${path}`
   return fetch(url, {
+    // 显式声明正文只来自本源的这段代码：受限正文里出现的任何外部地址都不会被请求。
     headers: { 'Content-Type': 'application/json' },
+    referrerPolicy: 'same-origin',
     ...init,
   }).catch((error: unknown) => {
     const detail = error instanceof Error ? error.message : '请求未送达'
